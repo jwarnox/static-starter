@@ -1,0 +1,62 @@
+[
+  {
+    "blockName": "core/group",
+    "attributes": {
+      "className": "hero-section",
+      "style": {
+        "dimensions": {
+          "width": "1200px",
+          "height": "400px"
+        },
+        "color": {
+          "background": "#f8f9fa"
+        },
+        "border": {
+          "radius": "8px"
+        }
+      }
+    },
+    "innerBlocks": [
+      {
+        "blockName": "core/heading",
+        "attributes": {
+          "content": "Welcome to Our Website",
+          "level": 1,
+          "className": "hero-title",
+          "style": {
+            "typography": {
+              "fontSize": "48px",
+              "fontFamily": "Inter",
+              "fontWeight": "bold",
+              "textAlign": "center"
+            },
+            "color": {
+              "text": "#2c3e50"
+            }
+          }
+        },
+        "innerBlocks": [],
+        "innerHTML": "<h1 class=\"hero-title\">Welcome to Our Website</h1>"
+      },
+      {
+        "blockName": "core/paragraph",
+        "attributes": {
+          "content": "This is a sample paragraph generated from Figma design.",
+          "className": "hero-description",
+          "style": {
+            "typography": {
+              "fontSize": "18px",
+              "textAlign": "center"
+            },
+            "color": {
+              "text": "#6c757d"
+            }
+          }
+        },
+        "innerBlocks": [],
+        "innerHTML": "<p class=\"hero-description\">This is a sample paragraph generated from Figma design.</p>"
+      }
+    ],
+    "innerHTML": ""
+  }
+]
