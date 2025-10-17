@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figma to Gutenberg Blocks</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      padding: 16px;
+      background: #ffffff;
+      color: #333;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #000;
+    }
+
+    .description {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .button-container {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button.primary {
+      background: #0066FF;
+      color: white;
+    }
+
+    button.primary:hover {
+      background: #0052CC;
+    }
+
+    button.primary:active {
+      background: #0044AA;
+    }
+
+    button.secondary {
+      background: #F0F0F0;
+      color: #333;
+    }
+
+    button.secondary:hover {
+      background: #E0E0E0;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status.error {
+      background: #FFF0F0;
+      color: #CC0000;
+      border: 1px solid #FFCCCC;
+      display: block;
+    }
+
+    .status.success {
+      background: #F0FFF4;
+      color: #00AA44;
+      border: 1px solid #CCFFDD;
+      display: block;
+    }
+
+    .status.info {
+      background: #F0F8FF;
+      color: #0066FF;
+      border: 1px solid #CCE5FF;
+      display: block;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #E0E0E0;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #666;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      color: #0066FF;
+      border-bottom-color: #0066FF;
+    }
+
+    .tab:hover {
+      color: #0066FF;
+    }
+
+    .output-container {
+      display: none;
+    }
+
+    .output-container.active {
+      display: block;
+    }
+
+    .code-block {
+      background: #F8F8F8;
+      border: 1px solid #E0E0E0;
+      border-radius: 6px;
+      padding: 12px;
+      max-height: 300px;
+      overflow: auto;
+      margin-bottom: 12px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .code-block pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .copy-button {
+      width: 100%;
+      padding: 8px;
+      font-size: 12px;
+      background: #F0F0F0;
+      color: #333;
+      border: 1px solid #E0E0E0;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .copy-button:hover {
+      background: #E0E0E0;
+    }
+
+    .info-box {
+      background: #F8F9FA;
+      border-left: 3px solid #0066FF;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #555;
+    }
+
+    .info-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #000;
+    }
+
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .loader.active {
+      display: block;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #0066FF;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎨 Figma to Gutenberg Blocks</h1>
+    <p class="description">
+      Select elements in your Figma design and convert them to WordPress Gutenberg blocks.
+    </p>
+  </div>
+
+  <div class="info-box">
+    <strong>How to use:</strong>
+    1. Select one or more elements in Figma<br>
+    2. Click "Convert to Gutenberg Blocks"<br>
+    3. Copy the generated PHP code<br>
+    4. Add it to your WordPress theme or plugin
+  </div>
+
+  <div class="button-container">
+    <button class="primary" id="convert-btn">Convert to Blocks</button>
+    <button class="secondary" id="close-btn">Close</button>
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p style="margin-top: 12px; font-size: 13px; color: #666;">Converting...</p>
+  </div>
+
+  <div id="results" style="display: none;">
+    <div class="tabs">
+      <button class="tab active" data-tab="php">PHP Code</button>
+      <button class="tab" data-tab="json">JSON Structure</button>
+      <button class="tab" data-tab="css">CSS Styles</button>
+    </div>
+
+    <div class="output-container active" id="php-output">
+      <div class="code-block">
+        <pre id="php-code"></pre>
+      </div>
+      <button class="copy-button" data-copy="php">📋 Copy PHP Code</button>
+    </div>
+
+    <div class="output-container" id="json-output">
+      <div class="code-block">
+        <pre id="json-code"></pre>
+      </div>
+      <button class="copy-button" data-copy="json">📋 Copy JSON</button>
+    </div>
+
+    <div class="output-container" id="css-output">
+      <div class="code-block">
+        <pre id="css-code"></pre>
+      </div>
+      <button class="copy-button" data-copy="css">📋 Copy CSS</button>
+    </div>
+  </div>
+
+  <script>
+    const convertBtn = document.getElementById('convert-btn');
+    const closeBtn = document.getElementById('close-btn');
+    const status = document.getElementById('status');
+    const loader = document.getElementById('loader');
+    const results = document.getElementById('results');
+    const tabs = document.querySelectorAll('.tab');
+    const copyButtons = document.querySelectorAll('.copy-button');
+
+    let currentCode = {
+      php: '',
+      json: '',
+      css: ''
+    };
+
+    // Convert button handler
+    convertBtn.addEventListener('click', () => {
+      status.style.display = 'none';
+      loader.classList.add('active');
+      results.style.display = 'none';
+      parent.postMessage({ pluginMessage: { type: 'convert-selection' } }, '*');
+    });
+
+    // Close button handler
+    closeBtn.addEventListener('click', () => {
+      parent.postMessage({ pluginMessage: { type: 'close-plugin' } }, '*');
+    });
+
+    // Tab switching
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabName = tab.dataset.tab;
+        
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        
+        document.querySelectorAll('.output-container').forEach(container => {
+          container.classList.remove('active');
+        });
+        document.getElementById(`${tabName}-output`).classList.add('active');
+      });
+    });
+
+    // Copy button handlers
+    copyButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const type = button.dataset.copy;
+        const code = currentCode[type];
+        
+        navigator.clipboard.writeText(code).then(() => {
+          const originalText = button.textContent;
+          button.textContent = '✅ Copied!';
+          button.style.background = '#00AA44';
+          button.style.color = 'white';
+          
+          setTimeout(() => {
+            button.textContent = originalText;
+            button.style.background = '';
+            button.style.color = '';
+          }, 2000);
+        });
+      });
+    });
+
+    // Handle messages from plugin
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      
+      loader.classList.remove('active');
+      
+      if (msg.type === 'error') {
+        showStatus('error', msg.message);
+      } else if (msg.type === 'conversion-complete') {
+        showStatus('success', 'Conversion successful! Code is ready to copy.');
+        
+        currentCode.php = msg.phpCode;
+        currentCode.json = msg.jsonCode;
+        currentCode.css = generateCSS(msg.blocks);
+        
+        document.getElementById('php-code').textContent = msg.phpCode;
+        document.getElementById('json-code').textContent = msg.jsonCode;
+        document.getElementById('css-code').textContent = currentCode.css;
+        
+        results.style.display = 'block';
+      }
+    };
+
+    function showStatus(type, message) {
+      status.className = `status ${type}`;
+      status.textContent = message;
+      status.style.display = 'block';
+    }
+
+    function generateCSS(blocks) {
+      let css = '/* Generated CSS for Gutenberg Blocks */\n\n';
+      
+      blocks.forEach(block => {
+        const className = block.attributes.className;
+        if (!className) return;
+        
+        css += `.${className} {\n`;
+        
+        if (block.attributes.style) {
+          const style = block.attributes.style;
+          
+          if (style.dimensions) {
+            if (style.dimensions.width) css += `  width: ${style.dimensions.width};\n`;
+            if (style.dimensions.height) css += `  height: ${style.dimensions.height};\n`;
+          }
+          
+          if (style.color) {
+            if (style.color.background) css += `  background-color: ${style.color.background};\n`;
+            if (style.color.text) css += `  color: ${style.color.text};\n`;
+          }
+          
+          if (style.typography) {
+            const typo = style.typography;
+            if (typo.fontSize) css += `  font-size: ${typo.fontSize};\n`;
+            if (typo.fontFamily) css += `  font-family: ${typo.fontFamily};\n`;
+            if (typo.fontWeight) css += `  font-weight: ${typo.fontWeight};\n`;
+            if (typo.lineHeight) css += `  line-height: ${typo.lineHeight};\n`;
+            if (typo.letterSpacing) css += `  letter-spacing: ${typo.letterSpacing};\n`;
+            if (typo.textAlign) css += `  text-align: ${typo.textAlign};\n`;
+          }
+          
+          if (style.border) {
+            if (style.border.radius) css += `  border-radius: ${style.border.radius};\n`;
+            if (style.border.width) css += `  border-width: ${style.border.width};\n`;
+            if (style.border.color) css += `  border-color: ${style.border.color};\n`;
+          }
+          
+          if (style.shadow) {
+            css += `  box-shadow: ${style.shadow};\n`;
+          }
+          
+          if (style.opacity) {
+            css += `  opacity: ${style.opacity};\n`;
+          }
+        }
+        
+        if (block.attributes.layout) {
+          const layout = block.attributes.layout;
+          
+          if (layout.type === 'flex') {
+            css += `  display: flex;\n`;
+            if (layout.orientation === 'vertical') {
+              css += `  flex-direction: column;\n`;
+            }
+            if (layout.justifyContent) {
+              css += `  justify-content: ${layout.justifyContent};\n`;
+            }
+            if (layout.alignItems) {
+              css += `  align-items: ${layout.alignItems};\n`;
+            }
+            if (layout.gap) {
+              css += `  gap: ${layout.gap};\n`;
+            }
+          }
+          
+          if (layout.padding) {
+            const p = layout.padding;
+            css += `  padding: ${p.top} ${p.right} ${p.bottom} ${p.left};\n`;
+          }
+        }
+        
+        css += '}\n\n';
+      });
+      
+      return css;
+    }
+  </script>
+</body>
+</html>

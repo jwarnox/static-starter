@@ -1,8 +1,23 @@
-.DS_Store
+# Figma plugin build output
+code.js
+code.js.map
+
+# Node modules
 node_modules/
-package-lock.json
+
+# Build output
 _site/
 _tmp/
-*git/
+dist/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
 .vscode/
-.env
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
